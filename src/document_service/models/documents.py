@@ -1,14 +1,13 @@
-
+from datetime import datetime
 from pydantic import BaseModel
 
-
 class DocumentResponse(BaseModel):
-    document_id: str
-    documentname: str
-    content_type: str
+    document_url: str
 
-class DocumentInfo(BaseModel):
-    document_id: str
-    documentname: str
+class DocumentPayload(BaseModel):
+    document_url: str
+    filename: str
     length: int
-    upload_date: str
+    upload_date: datetime
+    content_type: str
+    content: bytes
