@@ -1,25 +1,28 @@
-
+from dotenv import load_dotenv
 from fastapi import FastAPI
-from document_service.routers.document import document_router
-from fastapi import FastAPI, HTTPException, Request
-from starlette.middleware.base import BaseHTTPMiddleware
-class LargeUploadMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next):
-        if request.method == "POST":
-            body = await request.body()
-            if len(body) > 10 * 1024 * 1024 * 1024:  # 10GB
-                raise HTTPException(413, "File too large")
-        return await call_next(request)
-    
+import os
+
+from src.document_service.repo.document_repo import SupabaseDocumentRepository
+from src.document_service.service import DocumentService
+from src.document_service.router import DocumentRouter
+import src.document_service.middleware as middleware
+
 app = FastAPI(title="Document Service")
-app.add_middleware(LargeUploadMiddleware)  # ← ADD HERE (before routers)
 
+load_dotenv()
 
+# Example main application setup
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY")
+SUPABASE_BUCKET = os.getenv("SUPABASE_BUCKET", "documents")
 
+repo = SupabaseDocumentRepository(
+    supabase_url=SUPABASE_URL,
+    supabase_key=SUPABASE_SECRET_KEY,
+    bucket_name=SUPABASE_BUCKET,
+)
+service = DocumentService(repo)
+document_router = DocumentRouter(service)
 
-
+app.add_middleware(middleware.LargeUploadMiddleware)
 app.include_router(document_router, prefix="/document", tags=["document"])
-
-@app.get("/")
-def root():
-    return {"status": "Multi-controller ready"}

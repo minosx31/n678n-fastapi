@@ -1,40 +1,19 @@
-from fastapi import UploadFile, HTTPException
-from pymongo import MongoClient
-from gridfs import GridFSBucket
+from fastapi import UploadFile
 from typing import Optional
-from bson import ObjectId
-import os
-from document_service.db.document_repository import DocumentRepository
-from document_service.models.documents import DocumentResponse, DocumentInfo
+
+from src.document_service.repo.document_repo_interface import DocumentRepository
+from src.document_service.models.documents import DocumentPayload, DocumentResponse
 
 class DocumentService:
     def __init__(self, repository: DocumentRepository):
         self.repository = repository
-
     
     async def upload_document(self, file: UploadFile, filename: Optional[str] = None) -> DocumentResponse:
-        document_id = await self.repository.upload_document(file, filename)
-        print("test",document_id)
-        print(type(document_id))
-        return DocumentResponse(
-            document_id=str(document_id),
-            documentname= filename or file.filename or "",
-            content_type=file.content_type or ""
-        )
-    
-    async def delete_document(self, file_id: str):
-        await self.repository.delete_document(file_id)
-        
-    
-    async def get_document(self, file_id: str):
-        document = await self.repository.get_document(file_id)
-        return DocumentInfo(
-            document_id=str(document["_id"]),
-            documentname=document["filename"],
-            length=document["length"],
-            upload_date=document["uploadDate"].isoformat()
-        )
-    
+        document_url = await self.repository.upload_document(file, filename)
+        return DocumentResponse(document_url=str(document_url))
 
+    async def get_document(self, document_url: str) -> DocumentPayload:
+        return await self.repository.get_document(document_url)
 
-
+    async def delete_document(self, document_url: str) -> None:
+        await self.repository.delete_document(document_url)

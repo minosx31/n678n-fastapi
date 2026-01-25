@@ -1,0 +1,45 @@
+from io import BytesIO
+from typing import Annotated, Optional
+from fastapi import File, UploadFile, Form, APIRouter, Query
+from fastapi.responses import StreamingResponse
+
+from src.document_service.service import DocumentService
+from src.document_service.models.documents import DocumentResponse
+
+class DocumentRouter(APIRouter):
+    def __init__(self, service: DocumentService):
+        super().__init__()
+        self.service = service
+        self.add_api_route("/upload/", self.upload_document, methods=["POST"], response_model=DocumentResponse)
+        self.add_api_route("/by-url", self.get_document, methods=["GET"])
+        self.add_api_route("/delete", self.delete_document, methods=["DELETE"])
+
+    async def upload_document(
+        self,
+        document: Annotated[UploadFile, File(...)],
+        documentName: Optional[str] = Form(None)
+    ):
+        return await self.service.upload_document(document, documentName)
+    
+    async def get_document(self, document_url: str = Query(..., alias="url")):
+        document = await self.service.get_document(document_url)
+        filename = document.filename or "document"
+        media_type = document.content_type or "application/octet-stream"
+        content = document.content or b""
+
+        headers = {
+            "Content-Disposition": f"attachment; filename=\"{filename}\"",
+            "X-Document-URL": document_url,
+            "X-Document-Length": str(document.length),
+            "X-Document-Upload-Date": document.upload_date.isoformat(),
+        }
+
+        return StreamingResponse(
+            BytesIO(content),
+            media_type=media_type,
+            headers=headers,
+        )
+
+    async def delete_document(self, document_url: str = Query(..., alias="url")):
+        await self.service.delete_document(document_url)
+        return {"status": "deleted"}
