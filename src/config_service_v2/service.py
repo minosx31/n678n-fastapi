@@ -1,29 +1,20 @@
 
-from multiprocessing import Process
-from config_service_v2.db.config_repository import ConfigRepository
-from config_service_v2.db.context_repository import ContextRepository
-from document_service.models.models import AppConfig
+from realtime import List
+from config_service_v2.db.process_repository import ProcessRepository
+from config_service_v2.models.models import Process
 
+class ProcessService:
+    def __init__(self, process_repository: ProcessRepository):
+        self.process_repository = process_repository
 
-class ConfigServiceV2:
-    def __init__(self, config_repository: ConfigRepository):
-        self.config_repository = config_repository
+    async def upload_process(self, process_data: Process) -> dict:
+        return await self.process_repository.upload_process(process_data)
+    async def list_processes(self) -> List[Process]:
+        return await self.process_repository.get_all_processes()
+    async def get_single_process(self, process_id: str) -> Process:
+        return await self.process_repository.get_process_by_id(process_id)
 
-    def get_config(self, config_id: str):
-        return self.config_repository.get_config(config_id)
+    async def delete_process(self, process_id: str) -> dict:
+        print(f"Deleting process with ID: {process_id}")
+        return await self.process_repository.delete_process(process_id)
 
-    def upload_config(self, config_dto: AppConfig):
-        return self.config_repository.upload_config(config_dto)
-    
-    def delete_config(self, config_id: str):
-        return self.config_repository.delete_config(config_id)
-    
-    def update_config(self, config_id: str, update_data):
-        return self.config_repository.update_config(config_id, update_data)
-
-class ContextService:
-    def __init__(self, context_repository: ContextRepository):
-        self.context_repository = context_repository
-
-    def upload_context(self, process: Process):
-        return self.context_repository.upload_context(process)

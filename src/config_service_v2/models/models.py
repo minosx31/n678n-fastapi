@@ -4,21 +4,17 @@ from datetime import datetime
 
 
 class Process(BaseModel):
-    processId: str
+    process_id: str
     name: str
     description: str
     version: str
-    createdBy: str
-    createdAt: datetime
+    created_by: str
+    created_at: datetime
 
-    # Optional fields with defaults
-    formDefinition: Optional[Dict[str, Any]] = Field(default_factory=dict)
     policies: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
-    riskDefinitions: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
-    referenceDocuments: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+    risk_definitions: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+    reference_documents: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
 
-    agentConfig: Optional[Dict[str, Any]] = Field(default_factory=dict)
-    audit: Optional[Dict[str, Any]] = Field(default_factory=dict)
 
 class AppConfig(BaseModel):
     name: str
