@@ -1,13 +1,11 @@
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from postgrest import APIError
-from process_service.routers.process import process_router
+from approval_service.routers.approval import approval_router
 
-app = FastAPI(title="Config Service and Process Service")
+app = FastAPI(title="Approval Service")
 
-app.include_router(process_router, prefix="/process", tags=["process"])
-
+app.include_router(approval_router, prefix="/approval", tags=["approval"])
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
     return JSONResponse(

@@ -1,20 +1,24 @@
 
 from realtime import List
-from process_service.db.process_repository import ProcessRepository
-from process_service.models.models import Process
+from approval_service.db.audit_repository import AuditRepository
+from approval_service.db.request_repository import RequestRepository
+from approval_service.models.dbmodels import AuditRecord
 
-class ProcessService:
-    def __init__(self, process_repository: ProcessRepository):
-        self.process_repository = process_repository
 
-    async def upload_process(self, process_data: Process) -> dict:
-        return await self.process_repository.upload_process(process_data)
-    async def list_processes(self) -> List[Process]:
-        return await self.process_repository.get_all_processes()
-    async def get_single_process(self, process_id: str) -> Process:
-        return await self.process_repository.get_process_by_id(process_id)
+class ApprovalService: 
+    def __init__(self, audit_repository: AuditRepository, request_repository: RequestRepository):
+        self.audit_repository = audit_repository
+        self.request_repository = request_repository
 
-    async def delete_process(self, process_id: str) -> dict:
-        print(f"Deleting process with ID: {process_id}")
-        return await self.process_repository.delete_process(process_id)
+    async def upload_audit_log(self, audit_data) -> AuditRecord:
+        return await self.audit_repository.upload_audit_log(audit_data)
+
+    async def get_audit_log_by_id(self, audit_id: str) -> dict:
+        return await self.audit_repository.get_audit_log_by_id(audit_id)
+    
+    async def list_audit_logs(self) -> List[dict]:
+        return await self.audit_repository.get_all_audit_logs()
+    
+    async def get_request(self, internal_request_id: str):
+        return await self.request_repository.get_request(internal_request_id)
 
