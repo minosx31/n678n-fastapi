@@ -3,8 +3,8 @@ from typing import Annotated, Optional
 from fastapi import File, UploadFile, Form, APIRouter, Query, HTTPException
 from fastapi.responses import StreamingResponse
 
-from src.document_service.service import DocumentService
-from document_service.models import DocumentResponse
+from .service import DocumentService
+from .models import DocumentResponse
 
 class DocumentRouter(APIRouter):
     def __init__(self, service: DocumentService):

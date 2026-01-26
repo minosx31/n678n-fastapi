@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Optional
 
-from document_service.models import DocumentPayload
+from ..models import DocumentPayload
 
 class DocumentRepository(ABC):
     @abstractmethod
