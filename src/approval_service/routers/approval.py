@@ -68,7 +68,7 @@ async def audit_upload(data:ExecutionPayload, approval_service = Depends(get_app
     print("audit_record:", audit_record)
     print("data:", data)
     result = await approval_service.upload_audit_log(converted_data)
-    return {result}
+    return result
 
 @approval_router.get("/audit/{audit_id}", response_model=dict)
 async def get_audit_log(audit_id: str, approval_service = Depends(get_approval_service)):
