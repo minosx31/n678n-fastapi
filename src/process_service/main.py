@@ -2,7 +2,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from postgrest import APIError
-from config_service_v2.routers.process import process_router
+from process_service.routers.process import process_router
 
 app = FastAPI(title="Config Service and Process Service")
 

@@ -3,7 +3,7 @@ from typing import Optional, List, Dict, Any
 from datetime import datetime
 import uuid
 from supabase import acreate_client, AsyncClient
-from config_service_v2.models.models import Process
+from process_service.models.models import Process
 
 
 class ProcessRepository(ABC):

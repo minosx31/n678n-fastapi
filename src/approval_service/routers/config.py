@@ -1,9 +1,9 @@
 from fastapi import APIRouter, HTTPException
 import httpx
-from config_service_v2.core.config import MONGO_URI
-from config_service_v2.db.config_repository import MongoConfigRepository
-from config_service_v2.models.models import AppConfigUpdate
-from config_service_v2.service import ConfigServiceV2
+from process_service.core.config import MONGO_URI
+from process_service.db.config_repository import MongoConfigRepository
+from process_service.models.models import AppConfigUpdate
+from process_service.service import ConfigServiceV2
 from document_service.models.models import AppConfig
 
 config_router = APIRouter()

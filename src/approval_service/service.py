@@ -1,7 +1,7 @@
 
 from realtime import List
-from config_service_v2.db.process_repository import ProcessRepository
-from config_service_v2.models.models import Process
+from process_service.db.process_repository import ProcessRepository
+from process_service.models.models import Process
 
 class ProcessService:
     def __init__(self, process_repository: ProcessRepository):

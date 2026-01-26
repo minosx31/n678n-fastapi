@@ -1,7 +1,7 @@
 import bson
 from abc import ABC, abstractmethod
 from pymongo import AsyncMongoClient
-from config_service_v2.models.models import AppConfig, AppConfigUpdate
+from process_service.models.models import AppConfig, AppConfigUpdate
 
 class ConfigRepository(ABC):
     @abstractmethod
