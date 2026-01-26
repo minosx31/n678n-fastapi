@@ -47,11 +47,11 @@ async def update_approval(approval_data: N8nApprovalResult, approval_service = D
     print("webhook_url:", webhook_url)
 
     payload = WebhookPayload(
-        decision=decision_payload.model_dump(),
+        decisionPayload=decision_payload.model_dump(),
         auditUrl="test.com" + auditId,
-        externalRequestId=requestRecord["external_request_id"]
+        requestId=requestRecord["external_request_id"]
     )
-    print(payload)
+    print(payload.model_dump())
     try:
         response = await http_client.post(webhook_url, json=payload.model_dump())
         print("webhook response:", response)

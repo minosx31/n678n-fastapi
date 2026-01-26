@@ -5,9 +5,9 @@ from typing import Any, Dict, List
 from pydantic import BaseModel
 
 class WebhookPayload(BaseModel):
-    decision: Dict[str, Any]  
+    decisionPayload: Dict[str, Any]  
     auditUrl: str
-    externalRequestId: str
+    requestId: str
 
 
 class RequestContext(BaseModel):
