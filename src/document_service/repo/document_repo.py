@@ -2,11 +2,12 @@ import asyncio
 import uuid
 from datetime import datetime, timezone
 from typing import Optional, Tuple
+from inspect import iscoroutine
 from urllib.parse import urlparse
 from supabase import AsyncClient, acreate_client
 
-from src.document_service.models.documents import DocumentPayload
-from src.document_service.repo.document_repo_interface import DocumentRepository
+from ..models import DocumentPayload
+from ..repo.document_repo_interface import DocumentRepository
 
 class SupabaseDocumentRepository(DocumentRepository):
     def __init__(self, supabase_url: str, supabase_key: str, bucket_name: str):
@@ -43,7 +44,7 @@ class SupabaseDocumentRepository(DocumentRepository):
         parsed = urlparse(document_url)
         path = parsed.path.lstrip("/")
         if not path:
-            raise Exception("Invalid document URL")
+            raise ValueError("Invalid document URL")
 
         parts = path.split("/")
         if "object" in parts:
@@ -62,9 +63,11 @@ class SupabaseDocumentRepository(DocumentRepository):
 
         return "/".join(parts)
 
-    def _build_public_url(self, path: str) -> str:
+    async def _build_public_url(self, path: str) -> str:
         try:
             public_result = self.bucket.get_public_url(path)
+            if iscoroutine(public_result):
+                public_result = await public_result
         except Exception:
             public_result = None
 
@@ -97,7 +100,7 @@ class SupabaseDocumentRepository(DocumentRepository):
         await self._ensure_client()
 
         if not path:
-            raise Exception("Invalid document URL")
+            raise ValueError("Invalid document URL")
 
         if "/" in path:
             folder, name = path.rsplit("/", 1)
@@ -109,7 +112,7 @@ class SupabaseDocumentRepository(DocumentRepository):
             if item.get("name") == name:
                 return item, path
 
-        raise Exception("Document not found")
+        raise FileNotFoundError("Document not found")
 
     async def get_document(self, document_url: str) -> DocumentPayload:
         path = self._extract_path_from_url(document_url)
@@ -157,7 +160,7 @@ class SupabaseDocumentRepository(DocumentRepository):
             data,
             file_options={"content-type": content_type, "upsert": False},
         )
-        return self._build_public_url(path)
+        return await self._build_public_url(path)
 
     async def delete_document(self, document_url: str) -> None:
         path = self._extract_path_from_url(document_url)

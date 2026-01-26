@@ -2,10 +2,10 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 import os
 
-from src.document_service.repo.document_repo import SupabaseDocumentRepository
-from src.document_service.service import DocumentService
-from src.document_service.router import DocumentRouter
-import src.document_service.middleware as middleware
+from .repo.document_repo import SupabaseDocumentRepository
+from .service import DocumentService
+from .router import DocumentRouter
+from .middleware import LargeUploadMiddleware
 
 app = FastAPI(title="Document Service")
 
@@ -24,5 +24,5 @@ repo = SupabaseDocumentRepository(
 service = DocumentService(repo)
 document_router = DocumentRouter(service)
 
-app.add_middleware(middleware.LargeUploadMiddleware)
+app.add_middleware(LargeUploadMiddleware)
 app.include_router(document_router, prefix="/document", tags=["document"])

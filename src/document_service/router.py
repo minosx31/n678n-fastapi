@@ -1,10 +1,10 @@
 from io import BytesIO
 from typing import Annotated, Optional
-from fastapi import File, UploadFile, Form, APIRouter, Query
+from fastapi import File, UploadFile, Form, APIRouter, Query, HTTPException
 from fastapi.responses import StreamingResponse
 
-from src.document_service.service import DocumentService
-from src.document_service.models.documents import DocumentResponse
+from .service import DocumentService
+from .models import DocumentResponse
 
 class DocumentRouter(APIRouter):
     def __init__(self, service: DocumentService):
@@ -22,7 +22,12 @@ class DocumentRouter(APIRouter):
         return await self.service.upload_document(document, documentName)
     
     async def get_document(self, document_url: str = Query(..., alias="url")):
-        document = await self.service.get_document(document_url)
+        try:
+            document = await self.service.get_document(document_url)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
         filename = document.filename or "document"
         media_type = document.content_type or "application/octet-stream"
         content = document.content or b""
@@ -41,5 +46,10 @@ class DocumentRouter(APIRouter):
         )
 
     async def delete_document(self, document_url: str = Query(..., alias="url")):
-        await self.service.delete_document(document_url)
+        try:
+            await self.service.delete_document(document_url)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
         return {"status": "deleted"}
