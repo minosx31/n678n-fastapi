@@ -1,0 +1,34 @@
+from fastapi import APIRouter, HTTPException, status
+
+from .models.dtos.submit_approval_request import SubmitApprovalRequest
+from .services import EnrichmentService, ApprovalEngineService, RequestService
+
+class RequestHandlerRouter(APIRouter):
+    def __init__(
+        self,
+        enrichment_service: EnrichmentService,
+        approval_service: ApprovalEngineService,
+        request_service: RequestService
+    ):
+        super().__init__()
+        self.enrichment_service = enrichment_service
+        self.approval_service = approval_service
+        self.request_service = request_service
+        self.add_api_route("/", self.handle_request, methods=["POST"])
+
+    async def handle_request(self, request: SubmitApprovalRequest):
+        try:
+            await self.request_service.insert_request(request)
+            enriched_request = await self.enrichment_service.enrich_request(request)
+            result = await self.approval_service.send_request(enriched_request)
+            return {"status": "success", "approvalEngine": result}
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(exc),
+            )
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=str(exc),
+            )
