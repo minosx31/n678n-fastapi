@@ -2,7 +2,7 @@ from fastapi import UploadFile
 from typing import Optional
 
 from src.document_service.repo.document_repo_interface import DocumentRepository
-from src.document_service.models.documents import DocumentPayload, DocumentResponse
+from document_service.models import DocumentPayload, DocumentResponse
 
 class DocumentService:
     def __init__(self, repository: DocumentRepository):
