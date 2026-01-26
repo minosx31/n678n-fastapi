@@ -6,7 +6,7 @@ from inspect import iscoroutine
 from urllib.parse import urlparse
 from supabase import AsyncClient, acreate_client
 
-from src.document_service.models.documents import DocumentPayload
+from document_service.models import DocumentPayload
 from src.document_service.repo.document_repo_interface import DocumentRepository
 
 class SupabaseDocumentRepository(DocumentRepository):
