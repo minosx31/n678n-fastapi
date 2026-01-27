@@ -7,4 +7,4 @@ class AuditUrlBuilder:
         self.base_url = base_url.rstrip('/')
 
     def build_audit_url(self, audit_id: str) -> str:
-        return f"{self.base_url}/audit/{audit_id}"
+        return f"{self.base_url}/approval/audit/{audit_id}"
