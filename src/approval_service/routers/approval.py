@@ -1,4 +1,3 @@
-from typing import List
 from fastapi import APIRouter
 from fastapi.params import Depends
 import httpx
@@ -35,10 +34,9 @@ def get_approval_service():
 
 # approve 
 @approval_router.post("/update_approval_status", response_model=dict)
-async def update_approval(approval_data: List[N8nApprovalResult], approval_service = Depends(get_approval_service)):
+async def update_approval(approval_data: N8nApprovalResult, approval_service = Depends(get_approval_service)):
     # 1. From approval request - extract decisionpayload + executionpayload
     # 2. Upload to audit log to audit log table
-    approval_data = approval_data[0]
     execution_payload = approval_data.executionPayload 
     decision_payload = approval_data.decisionPayload
     internal_request_id = approval_data.executionPayload.requestContext.requestId
