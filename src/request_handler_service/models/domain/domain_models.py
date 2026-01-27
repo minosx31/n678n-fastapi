@@ -20,36 +20,13 @@ class SubmittedApprovalRequest(BaseModel):
 	requestContext: ExternalRequestContext
 	formData: Dict[str, Any]
 
-class Policy(BaseModel):
-	policyId: str
-	policyText: str
-	type: str
-	severity: str
-
-class RiskThresholds(BaseModel):
-	low: float
-	medium: float
-	high: float
-
-class RiskDefinition(BaseModel):
-	riskId: str
-	riskDefinition: str
-	thresholds: RiskThresholds
-	description: str
-
-class ReferenceDocument(BaseModel):
-	documentId: str
-	name: str
-	type: str
-	version: str
-	accessUrl: str
-
 class EnrichedApprovalRequest(BaseModel):
 	requestContext: InternalRequestContext
 	formData: Dict[str, Any]
-	policies: List[Policy] = Field(default_factory=list)
-	riskDefinitions: List[RiskDefinition] = Field(default_factory=list)
-	referenceDocuments: List[ReferenceDocument] = Field(default_factory=list)
+	policies: List[Dict[str, Any]] = Field(default_factory=list)
+	riskDefinitions: List[Dict[str, Any]] = Field(default_factory=list)
+	referenceDocuments: List[Dict[str, Any]] = Field(default_factory=list)
+	formDefinitions: List[Dict[str, Any]] = Field(default_factory=list)
 	enrichedAt: Optional[datetime] = None
 
 class ProcessDomain(BaseModel):
@@ -59,18 +36,15 @@ class ProcessDomain(BaseModel):
 	version: str
 	created_by: str
 	created_at: datetime
-	policies: List[Policy] = Field(default_factory=list)
-	risk_definitions: List[RiskDefinition] = Field(default_factory=list)
-	reference_documents: List[ReferenceDocument] = Field(default_factory=list)
+	policies: List[Dict[str, Any]] = Field(default_factory=list)
+	risk_definitions: List[Dict[str, Any]] = Field(default_factory=list)
+	reference_documents: List[Dict[str, Any]] = Field(default_factory=list)
+	form_definitions: List[Dict[str, Any]] = Field(default_factory=list)
 
 __all__ = [
 	"ExternalRequestContext",
 	"InternalRequestContext",
 	"SubmittedApprovalRequest",
-	"Policy",
-	"RiskThresholds",
-	"RiskDefinition",
-	"ReferenceDocument",
 	"EnrichedApprovalRequest",
 	"ProcessDomain",
 ]

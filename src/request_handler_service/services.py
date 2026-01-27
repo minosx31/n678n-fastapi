@@ -86,10 +86,10 @@ class EnrichmentService:
 
     async def enrich_request(self, request: SubmitApprovalRequest, internal_request_id: str) -> EnrichedApprovalRequest:
         process = await self.process_repo.get_process_by_id(request.requestContext.processId)
-        print(process.policies, process.risk_definitions, process.reference_documents)
+        print(process.policies, process.risk_definitions, process.reference_documents, process.form_definitions)
         process_adapter = ProcessAdapter()
         process_domain = process_adapter.to_domain_model(process)
-        print(process_domain.policies, process_domain.risk_definitions, process_domain.reference_documents)
+        print(process_domain.policies, process_domain.risk_definitions, process_domain.reference_documents, process_domain.form_definitions)
         adapter = SubmitApprovalRequestAdapter()
         submitted = adapter.to_domain_model(request)
 
