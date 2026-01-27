@@ -14,6 +14,8 @@ class Process(BaseModel):
     policies: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
     risk_definitions: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
     reference_documents: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+    form_definitions: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+
 
 
 class AppConfig(BaseModel):

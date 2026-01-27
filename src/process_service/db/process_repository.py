@@ -3,7 +3,7 @@ from typing import Optional, List, Dict, Any
 from datetime import datetime
 import uuid
 from supabase import acreate_client, AsyncClient
-from process_service.models.models import Process
+from ..models.models import Process
 
 
 class ProcessRepository(ABC):
@@ -31,6 +31,7 @@ class SupabaseProcessRepository(ProcessRepository):
         self.policy_table = "policies"  # child table
         self.risk_table = "risk_definitions"  # child table
         self.doc_table = "reference_documents"  # child table
+        self.form_def_table = "form_definitions"  # child table
         self._client: Optional[AsyncClient] = None
 
     async def _get_client(self) -> AsyncClient:
@@ -38,7 +39,7 @@ class SupabaseProcessRepository(ProcessRepository):
             self._client = await acreate_client(self.supabase_url, self.supabase_key)
         return self._client
 
-    async def upload_process(self, process_data: Process) -> dict:  # Tried to add try catch but it is returning an error response
+    async def upload_process(self, process_data: Process) -> dict:  
         """Insert a process and its related entities into tables."""
         client = await self._get_client()
 
@@ -95,6 +96,19 @@ class SupabaseProcessRepository(ProcessRepository):
                     "created_at": datetime.now().isoformat(),
                 } for d in process_data.reference_documents
             ]).execute()
+        # 5. Insert related form definitions - New table 
+        if process_data.form_definitions:
+            await client.table(self.form_def_table).insert([
+                {
+                    "process_id": process_id,
+                    "form_definition_id": str(uuid.uuid4()),
+                    "title": f.get("title"),
+                    "description": f.get("description"),
+                    "fields": f.get("fields"),
+                    "version": f.get("version"),
+                    "created_at": datetime.now().isoformat(),
+                } for f in process_data.form_definitions
+            ]).execute()
 
         return {"process_id": process_id, "action": "inserted"}
     
@@ -110,7 +124,8 @@ class SupabaseProcessRepository(ProcessRepository):
             *,
             {self.policy_table}(*),
             {self.risk_table}(*),
-            {self.doc_table}(*)
+            {self.doc_table}(*),
+            {self.form_def_table}(*)
         """).eq("process_id", cleaned_process_id).execute()
         
         if not response.data:
@@ -126,6 +141,7 @@ class SupabaseProcessRepository(ProcessRepository):
             {self.policy_table}(*),
             {self.risk_table}(*),
             {self.doc_table}(*)
+            {self.form_def_table}(*)
         """).order("created_at", desc=True).execute()
 
         # Map each row to Process model
@@ -145,7 +161,7 @@ class SupabaseProcessRepository(ProcessRepository):
         await client.table(self.policy_table).delete().eq("process_id", cleaned_process_id).execute()
         await client.table(self.risk_table).delete().eq("process_id", cleaned_process_id).execute()
         await client.table(self.doc_table).delete().eq("process_id", cleaned_process_id).execute()
-
+        await client.table(self.form_def_table).delete().eq("process_id", cleaned_process_id).execute()
         # Delete main record
         response = await client.table(self.main_table).delete().eq("process_id", cleaned_process_id).execute()
         return {
