@@ -1,5 +1,5 @@
 
-from realtime import List
+from typing import List
 from .db.audit_repository import AuditRepository
 from .db.request_repository import RequestRepository
 from .models.dbmodels import AuditRecord
