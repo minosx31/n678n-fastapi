@@ -15,6 +15,7 @@ class RequestHandlerRouter(APIRouter):
         self.approval_service = approval_service
         self.request_service = request_service
         self.add_api_route("/", self.handle_request, methods=["POST"])
+        self.add_api_route("/ping", self.ping, methods=["GET"])
 
     async def handle_request(self, request: SubmitApprovalRequest):
         try:
@@ -36,3 +37,6 @@ class RequestHandlerRouter(APIRouter):
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail=str(exc),
             )
+
+    async def ping(self):
+        return {"status": "pong"}

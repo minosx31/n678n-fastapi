@@ -13,6 +13,7 @@ class SupabaseProcessRepository(ProcessRepository):
         self.policy_table = "policies"  # child table
         self.risk_table = "risk_definitions"  # child table
         self.doc_table = "reference_documents"  # child table
+        self.form_def_table = "form_definitions"  # child table
         self._client: Optional[AsyncClient] = None
 
     async def _get_client(self) -> AsyncClient:
@@ -26,12 +27,13 @@ class SupabaseProcessRepository(ProcessRepository):
         
         cleaned_process_id = process_id.strip()
         uuid.UUID(cleaned_process_id)  # Validate
-        
+
         response = await client.table(self.main_table).select(f"""
             *,
             {self.policy_table}(*),
             {self.risk_table}(*),
-            {self.doc_table}(*)
+            {self.doc_table}(*),
+            {self.form_def_table}(*)
         """).eq("process_id", cleaned_process_id).execute()
         
         if not response.data:
