@@ -13,6 +13,7 @@ class DocumentRouter(APIRouter):
         self.add_api_route("/upload/", self.upload_document, methods=["POST"], response_model=DocumentResponse)
         self.add_api_route("/by-url", self.get_document, methods=["GET"])
         self.add_api_route("/delete", self.delete_document, methods=["DELETE"])
+        self.add_api_route("/ping", self.ping, methods=["GET"])
 
     async def upload_document(
         self,
@@ -53,3 +54,6 @@ class DocumentRouter(APIRouter):
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         return {"status": "deleted"}
+
+    async def ping(self):
+        return {"status": "pong"}
