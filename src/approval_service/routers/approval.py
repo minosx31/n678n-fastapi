@@ -2,16 +2,15 @@ from fastapi import APIRouter
 from fastapi.params import Depends
 import httpx
 
-from approval_service.core.config import SUPABASE_URL
-from approval_service.db.audit_repository import SupabaseAuditRepository
-from approval_service.db.request_repository import SupabaseRequestRepository
-from approval_service.db.request_repository import SupabaseRequestRepository
-from approval_service.models.apimodels import ExecutionPayload, N8nApprovalResult, WebhookPayload
-from approval_service.models.dbmodels import AuditRecord
-from approval_service.service import ApprovalService
-from approval_service.utils.http_client import http_client  
-from document_service.main import SUPABASE_SECRET_KEY
-
+from ..url import AuditUrlBuilder
+from ..core.config import APPROVAL_SERVICE_BASE_URL, SUPABASE_URL, SUPABASE_SECRET_KEY
+from ..db.audit_repository import SupabaseAuditRepository
+from ..db.request_repository import SupabaseRequestRepository
+from ..db.request_repository import SupabaseRequestRepository
+from ..models.apimodels import ExecutionPayload, N8nApprovalResult, WebhookPayload
+from ..models.dbmodels import AuditRecord
+from ..service import ApprovalService
+from ..utils.http_client import http_client
 
 approval_router = APIRouter()
 audit_repository = SupabaseAuditRepository(
@@ -26,6 +25,8 @@ request_repository = SupabaseRequestRepository(
 approval_service = ApprovalService(
     audit_repository=audit_repository,
     request_repository=request_repository)
+
+auditUrlBuilder = AuditUrlBuilder(base_url=APPROVAL_SERVICE_BASE_URL)
 
 def get_approval_service():
     return approval_service
@@ -46,9 +47,10 @@ async def update_approval(approval_data: N8nApprovalResult, approval_service = D
     webhook_url = requestRecord["webhook_url"]
     print("webhook_url:", webhook_url)
 
+
     payload = WebhookPayload(
         decisionPayload=decision_payload.model_dump(),
-        auditUrl="test.com" + auditId,
+        auditUrl=auditUrlBuilder.build_audit_url(auditId),
         requestId=requestRecord["external_request_id"]
     )
     print(payload.model_dump())

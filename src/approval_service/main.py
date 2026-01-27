@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from approval_service.routers.approval import approval_router
+from .routers.approval import approval_router
 
 app = FastAPI(title="Approval Service")
 

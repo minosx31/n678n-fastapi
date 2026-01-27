@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field, model_validator
 from datetime import datetime
 import uuid
 
-from approval_service.models.apimodels import ExecutionPayload
+from ..models.apimodels import ExecutionPayload
 
 class AuditRecord(BaseModel):
     request_id: str

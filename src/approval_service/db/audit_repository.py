@@ -2,8 +2,8 @@
 from abc import ABC, abstractmethod
 from typing import Optional, List, Dict, Any
 from supabase import acreate_client, AsyncClient
-from approval_service.models.apimodels import ExecutionPayload
-from approval_service.models.dbmodels import AuditRecord
+from ..models.apimodels import ExecutionPayload
+from ..models.dbmodels import AuditRecord
 
 
 class AuditRepository(ABC):

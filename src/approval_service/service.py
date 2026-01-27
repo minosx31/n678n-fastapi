@@ -1,8 +1,8 @@
 
 from realtime import List
-from approval_service.db.audit_repository import AuditRepository
-from approval_service.db.request_repository import RequestRepository
-from approval_service.models.dbmodels import AuditRecord
+from .db.audit_repository import AuditRepository
+from .db.request_repository import RequestRepository
+from .models.dbmodels import AuditRecord
 
 
 class ApprovalService: 

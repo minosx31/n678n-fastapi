@@ -3,8 +3,8 @@ from typing import Optional
 
 from supabase import AsyncClient, acreate_client
 
-from approval_service.models.dbmodels import RequestRecord
-from approval_service.models.dbmodels import RequestRecord
+from ..models.dbmodels import RequestRecord
+from ..models.dbmodels import RequestRecord
 
 
 class RequestRepository(ABC):
