@@ -90,6 +90,7 @@ class EnrichmentService:
         print(process)
         process_adapter = ProcessAdapter()
         process_domain = process_adapter.to_domain_model(process)
+        print(process_domain)
         adapter = SubmitApprovalRequestAdapter()
         submitted = adapter.to_domain_model(request)
 
