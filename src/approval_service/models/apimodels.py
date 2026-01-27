@@ -20,22 +20,30 @@ class Decision(BaseModel):
     meaning: str
     confidence: float
 
+class Reasons(BaseModel):
+    detailedReasons: List[str]
+    summary: str
+
+class Documents(BaseModel):
+    referenceDocuments: List[str]
+    supportingDocuments: List[str]
+
 
 class DecisionPayload(BaseModel):
     requestContext: RequestContext
     decision: Decision
-    reasoning: Dict[str, Any]
-    evidence: Dict[str, Any]
+    reasoning: Reasons
+    evidence: Documents
 
 
 class StepTaken(BaseModel):
     stepNumber: int
-    agentMetadata: Dict[str, Any]  # <- Simple dict, no nested model
+    agentName: str
     description: str
     timestamp: str
     status: str
-    input: Dict[str, Any]
-    output: Dict[str, Any]
+    input: Any
+    output: Any
 
 
 class ExecutionPayload(BaseModel):
