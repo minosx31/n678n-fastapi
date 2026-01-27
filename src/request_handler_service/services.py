@@ -9,7 +9,7 @@ from .models.adapters.adapters import (
     SubmitApprovalRequestAdapter,
     ProcessAdapter,
 )
-from .models.domain.domain_models import EnrichedApprovalRequest
+from .models.domain.domain_models import EnrichedApprovalRequest, InternalRequestContext
 from .models.dtos.submit_approval_request import SubmitApprovalRequest
 from .repo.process_repo_interface import ProcessRepository
 from .repo.request_repo_interface import RequestRepository
@@ -76,21 +76,31 @@ class RequestService:
     def __init__(self, request_repo: RequestRepository):
         self.request_repo = request_repo
 
-    async def insert_request(self, request: SubmitApprovalRequest):
-        return await self.request_repo.insert_request(request)
+    async def insert_request(self, request: SubmitApprovalRequest) -> str:
+        request_context = await self.request_repo.insert_request(request)
+        return request_context.internalRequestId
 
 class EnrichmentService:
     def __init__(self, process_repo: ProcessRepository):
         self.process_repo = process_repo
 
-    async def enrich_request(self, request: SubmitApprovalRequest) -> EnrichedApprovalRequest:
+    async def enrich_request(self, request: SubmitApprovalRequest, internal_request_id: str) -> EnrichedApprovalRequest:
         process = await self.process_repo.get_process_by_id(request.requestContext.processId)
         process_adapter = ProcessAdapter()
         process_domain = process_adapter.to_domain_model(process)
         adapter = SubmitApprovalRequestAdapter()
         submitted = adapter.to_domain_model(request)
+
+        internal_request_context = InternalRequestContext(
+            requestId=internal_request_id,
+            processId=submitted.requestContext.processId,
+            webhookUrl=submitted.requestContext.webhookUrl,
+            submittedBy=submitted.requestContext.submittedBy,
+            submittedAt=submitted.requestContext.submittedAt,
+        )
+
         return EnrichedApprovalRequest(
-            requestContext=submitted.requestContext,
+            requestContext=internal_request_context,
             formData=submitted.formData,
             policies=process_domain.policies or [],
             riskDefinitions=process_domain.risk_definitions or [],
