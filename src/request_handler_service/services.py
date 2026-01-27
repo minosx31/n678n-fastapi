@@ -7,6 +7,7 @@ import httpx
 from .models.adapters.adapters import (
     ApprovalEngineRequestAdapter,
     SubmitApprovalRequestAdapter,
+    ProcessAdapter,
 )
 from .models.domain.domain_models import EnrichedApprovalRequest
 from .models.dtos.submit_approval_request import SubmitApprovalRequest
@@ -84,13 +85,15 @@ class EnrichmentService:
 
     async def enrich_request(self, request: SubmitApprovalRequest) -> EnrichedApprovalRequest:
         process = await self.process_repo.get_process_by_id(request.requestContext.processId)
+        process_adapter = ProcessAdapter()
+        process_domain = process_adapter.to_domain_model(process)
         adapter = SubmitApprovalRequestAdapter()
         submitted = adapter.to_domain_model(request)
         return EnrichedApprovalRequest(
             requestContext=submitted.requestContext,
             formData=submitted.formData,
-            policies=process.policies or [],
-            riskDefinitions=process.risk_definitions or [],
-            referenceDocuments=process.reference_documents or [],
+            policies=process_domain.policies or [],
+            riskDefinitions=process_domain.risk_definitions or [],
+            referenceDocuments=process_domain.reference_documents or [],
             enrichedAt=datetime.now(timezone.utc),
         )

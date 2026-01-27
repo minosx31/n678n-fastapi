@@ -1,4 +1,3 @@
-from datetime import datetime
 from pydantic import BaseModel, Field
 
 class RequestRecord(BaseModel):
@@ -6,7 +5,7 @@ class RequestRecord(BaseModel):
 	internalRequestId: str = Field(alias="internal_request_id")
 	webhookUrl: str = Field(alias="webhook_url")
 	submittedBy: str = Field(alias="submitted_by")
-	submittedAt: datetime = Field(alias="submitted_at")
+	submittedAt: str = Field(alias="submitted_at")
 	
 	model_config = {"populate_by_name": True}
 
