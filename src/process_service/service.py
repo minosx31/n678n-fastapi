@@ -1,7 +1,7 @@
 
 from realtime import List
-from process_service.db.process_repository import ProcessRepository
-from process_service.models.models import Process
+from src.process_service.db.process_repository import ProcessRepository
+from src.process_service.models.models import Process
 
 class ProcessService:
     def __init__(self, process_repository: ProcessRepository):

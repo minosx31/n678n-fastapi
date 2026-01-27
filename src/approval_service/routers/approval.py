@@ -55,7 +55,6 @@ async def update_approval(approval_data: N8nApprovalResult, approval_service = D
     try:
         response = await http_client.post(webhook_url, json=payload.model_dump())
         print("webhook response:", response)
-        response.raise_for_status() 
         return {"status": "success",  "webhook": webhook_url}
     except httpx.HTTPStatusError as e:
         return {"status": "failed", "code": e.response.status_code, "webhook": webhook_url}
