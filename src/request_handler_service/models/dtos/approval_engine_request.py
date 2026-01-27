@@ -34,9 +34,10 @@ class ReferenceDocument(BaseModel):
 class ApprovalEngineRequest(BaseModel):
 	requestContext: RequestContext
 	formData: Dict[str, Any]	
-	policies: List[Policy] = Field(default_factory=list)
-	riskDefinitions: List[RiskDefinition] = Field(default_factory=list)
-	referenceDocuments: List[ReferenceDocument] = Field(default_factory=list)
+	policies: List[Dict[str, Any]] = Field(default_factory=list)
+	riskDefinitions: List[Dict[str, Any]] = Field(default_factory=list)
+	referenceDocuments: List[Dict[str, Any]] = Field(default_factory=list)
+	formDefinitions: List[Dict[str, Any]] = Field(default_factory=list)
 
 __all__ = [
 	"ApprovalEngineRequest",

@@ -24,7 +24,10 @@ class RequestHandlerRouter(APIRouter):
             print("Request inserted successfully.")
             enriched_request = await self.enrichment_service.enrich_request(request, internal_request_id)
             print("Request enriched successfully.")
-            print(enriched_request.formDefinitions, enriched_request.policies, enriched_request.riskDefinitions, enriched_request.referenceDocuments)
+            print(enriched_request.policies)
+            print(enriched_request.riskDefinitions)
+            print(enriched_request.referenceDocuments)
+            print(enriched_request.formDefinitions)
             result = await self.approval_service.send_request(enriched_request)
             print("Request sent to approval engine successfully.")
             return {"status": "success", "approvalEngine": result}
