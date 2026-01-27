@@ -8,7 +8,7 @@ class RequestContext(BaseModel):
 	processId: str
 	webhookUrl: str
 	submittedBy: str
-	submittedAt: datetime
+	submittedAt: str
 
 class SubmittedApprovalRequest(BaseModel):
 	requestContext: RequestContext
@@ -46,6 +46,17 @@ class EnrichedApprovalRequest(BaseModel):
 	referenceDocuments: List[ReferenceDocument] = Field(default_factory=list)
 	enrichedAt: Optional[datetime] = None
 
+class ProcessDomain(BaseModel):
+	process_id: str
+	name: str
+	description: str
+	version: str
+	created_by: str
+	created_at: datetime
+	policies: List[Policy] = Field(default_factory=list)
+	risk_definitions: List[RiskDefinition] = Field(default_factory=list)
+	reference_documents: List[ReferenceDocument] = Field(default_factory=list)
+
 __all__ = [
 	"RequestContext",
 	"SubmittedApprovalRequest",
@@ -54,4 +65,5 @@ __all__ = [
 	"RiskDefinition",
 	"ReferenceDocument",
 	"EnrichedApprovalRequest",
+	"ProcessDomain",
 ]

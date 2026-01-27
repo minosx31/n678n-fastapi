@@ -7,7 +7,7 @@ class RequestContext(BaseModel):
 	requestId: str
 	processId: str
 	submittedBy: str
-	submittedAt: datetime
+	submittedAt: str
 
 class Policy(BaseModel):
 	policyId: str
@@ -35,7 +35,7 @@ class ReferenceDocument(BaseModel):
 
 class ApprovalEngineRequest(BaseModel):
 	requestContext: RequestContext
-	formData: Dict[str, Any]
+	formData: Dict[str, Any]	
 	policies: List[Policy] = Field(default_factory=list)
 	riskDefinitions: List[RiskDefinition] = Field(default_factory=list)
 	referenceDocuments: List[ReferenceDocument] = Field(default_factory=list)

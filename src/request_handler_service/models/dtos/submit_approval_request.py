@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Any, Dict
 
 from pydantic import BaseModel
@@ -8,7 +7,7 @@ class RequestContext(BaseModel):
 	processId: str
 	webhookUrl: str
 	submittedBy: str
-	submittedAt: datetime
+	submittedAt: str
 
 class SubmitApprovalRequest(BaseModel):
 	requestContext: RequestContext
