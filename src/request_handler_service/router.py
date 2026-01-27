@@ -19,9 +19,9 @@ class RequestHandlerRouter(APIRouter):
     async def handle_request(self, request: SubmitApprovalRequest):
         try:
             print("Starting request handle.")
-            await self.request_service.insert_request(request)
+            internal_request_id = await self.request_service.insert_request(request)
             print("Request inserted successfully.")
-            enriched_request = await self.enrichment_service.enrich_request(request)
+            enriched_request = await self.enrichment_service.enrich_request(request, internal_request_id)
             print("Request enriched successfully.")
             result = await self.approval_service.send_request(enriched_request)
             print("Request sent to approval engine successfully.")

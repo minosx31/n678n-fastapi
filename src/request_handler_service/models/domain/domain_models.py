@@ -1,9 +1,15 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-
 from pydantic import BaseModel, Field
 
-class RequestContext(BaseModel):
+class ExternalRequestContext(BaseModel):
+	requestId: str
+	processId: str
+	webhookUrl: str
+	submittedBy: str
+	submittedAt: str
+
+class InternalRequestContext(BaseModel):
 	requestId: str
 	processId: str
 	webhookUrl: str
@@ -11,7 +17,7 @@ class RequestContext(BaseModel):
 	submittedAt: str
 
 class SubmittedApprovalRequest(BaseModel):
-	requestContext: RequestContext
+	requestContext: ExternalRequestContext
 	formData: Dict[str, Any]
 
 class Policy(BaseModel):
@@ -39,7 +45,7 @@ class ReferenceDocument(BaseModel):
 	accessUrl: str
 
 class EnrichedApprovalRequest(BaseModel):
-	requestContext: RequestContext
+	requestContext: InternalRequestContext
 	formData: Dict[str, Any]
 	policies: List[Policy] = Field(default_factory=list)
 	riskDefinitions: List[RiskDefinition] = Field(default_factory=list)
@@ -58,7 +64,8 @@ class ProcessDomain(BaseModel):
 	reference_documents: List[ReferenceDocument] = Field(default_factory=list)
 
 __all__ = [
-	"RequestContext",
+	"ExternalRequestContext",
+	"InternalRequestContext",
 	"SubmittedApprovalRequest",
 	"Policy",
 	"RiskThresholds",
