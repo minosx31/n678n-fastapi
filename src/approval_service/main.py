@@ -1,29 +1,21 @@
-from fastapi import FastAPI
-from approval_service.modules.requests import router as requests_router
-from approval_service.modules.history import router as history_router
 
-app = FastAPI(
-    title="Approval Service",
-    description="Service for managing approval requests and workflow",
-    version="1.0.0"
-)
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from approval_service.routers.approval import approval_router
 
-# Include module routers
-app.include_router(requests_router)
-app.include_router(history_router)
+app = FastAPI(title="Approval Service")
 
+app.include_router(approval_router, prefix="/approval", tags=["approval"])
+@app.exception_handler(Exception)
+async def generic_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=400,
+        content={
+            "action": "failed",
+            "error": str(exc)  # Raw error message
+        }
+    )
 
 @app.get("/")
-async def root():
-    """Approval Service root endpoint"""
-    return {
-        "service": "Approval Service",
-        "status": "running",
-        "modules": ["requests", "history"]
-    }
-
-
-@app.get("/health")
-async def health_check():
-    """Health check endpoint"""
-    return {"status": "healthy", "service": "approval_service"}
+def root():
+    return {"status": "Multi-controller ready"}

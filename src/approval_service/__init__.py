@@ -1,1 +1,1 @@
-# Approval Service
+# Configuration Service
