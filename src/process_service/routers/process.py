@@ -1,12 +1,10 @@
 import logging
 from click import UUID
-from fastapi import APIRouter, HTTPException, Depends
-import httpx
-from postgrest import APIError
-from process_service.core.config import SUPABASE_SECRET_KEY, SUPABASE_URL
-from process_service.db.process_repository import SupabaseProcessRepository
-from process_service.models.models import Process
-from process_service.service import  ProcessService
+from fastapi import APIRouter
+from ..core.config import SUPABASE_SECRET_KEY, SUPABASE_URL
+from ..db.process_repository import SupabaseProcessRepository
+from ..models.models import Process
+from ..service import  ProcessService
 logger = logging.getLogger(__name__)
 
 process_router = APIRouter()
